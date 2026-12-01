@@ -1,17 +1,23 @@
 import './style.css';
-import { RouletteGame } from './roulette-engine.js';
+import { RouletteGame, formatBetLabel } from './roulette-engine.js';
 import { RouletteRenderer } from './renderer.js';
 import { TABLE_THEMES, getTableTheme, loadThemePrefs, saveThemePrefs } from './themes.js';
 
 const $ = (id) => document.getElementById(id);
 const game = new RouletteGame(1000);
-const renderer = new RouletteRenderer($('board'));
-renderer.renderLoop();
-window.addEventListener('resize', () => renderer.resize());
 
 let chip = 10;
 let isSpinning = false;
 let toastTimer = null;
+
+const renderer = new RouletteRenderer($('board'), (hit) => {
+  if (isSpinning) return;
+  if (game.placeBet(hit.type, hit.value, chip, hit.pos)) {
+    updateUI();
+  } else showToast('Insufficient bankroll');
+});
+renderer.renderLoop();
+window.addEventListener('resize', () => renderer.resize());
 
 function showToast(msg) {
   const el = $('toast');
@@ -26,6 +32,20 @@ function updateUI() {
   $('bet-total').textContent = `Bet: $${game.totalBet()}`;
   $('btn-spin').disabled = isSpinning || game.totalBet() === 0;
   $('btn-clear').disabled = isSpinning || game.totalBet() === 0;
+  $('btn-undo').disabled = isSpinning || game.bets.length === 0;
+  $('btn-double').disabled = isSpinning || game.totalBet() === 0 || game.totalBet() > game.bankroll;
+  $('btn-rebet').disabled = isSpinning || game.lastBets.length === 0;
+
+  renderer.syncBets(game.bets);
+
+  const activeEl = $('active-bets');
+  activeEl.replaceChildren();
+  game.bets.forEach((b) => {
+    const tag = document.createElement('span');
+    tag.className = 'px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 mono';
+    tag.textContent = `${formatBetLabel(b)}: $${b.amount}`;
+    activeEl.appendChild(tag);
+  });
 
   $('log').replaceChildren();
   game.history.slice(0, 15).forEach((r) => {
@@ -65,6 +85,23 @@ $('btn-clear').addEventListener('click', () => {
   if (isSpinning) return;
   game.clearBets();
   updateUI();
+});
+
+$('btn-undo').addEventListener('click', () => {
+  if (isSpinning) return;
+  if (game.undoLastBet()) updateUI();
+});
+
+$('btn-rebet').addEventListener('click', () => {
+  if (isSpinning) return;
+  if (game.rebet()) updateUI();
+  else showToast('Cannot rebet');
+});
+
+$('btn-double').addEventListener('click', () => {
+  if (isSpinning) return;
+  if (game.doubleBets()) updateUI();
+  else showToast('Insufficient bankroll to double');
 });
 
 $('btn-spin').addEventListener('click', async () => {

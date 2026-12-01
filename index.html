@@ -69,9 +69,14 @@
               <span>Table Style</span>
               <select id="table-theme" class="saved-select rounded-lg bg-white/5 border border-white/10 px-2 py-1"></select>
             </div>
-            <div class="mt-3 grid grid-cols-3 gap-2">
-              <button id="btn-clear" class="btn-ghost">Clear</button>
-              <button id="btn-spin" class="btn-primary col-span-2">Spin Wheel</button>
+            <div class="mt-2 grid grid-cols-4 gap-1.5">
+              <button id="btn-undo" class="btn-ghost text-xs">Undo</button>
+              <button id="btn-rebet" class="btn-ghost text-xs">Rebet</button>
+              <button id="btn-double" class="btn-ghost text-xs">2×</button>
+              <button id="btn-clear" class="btn-ghost text-xs">Clear</button>
+            </div>
+            <div class="mt-2">
+              <button id="btn-spin" class="btn-primary w-full">Spin Wheel</button>
             </div>
           </section>
 
@@ -80,6 +85,7 @@
               <h2 class="card-title">Bets &amp; History</h2>
               <span id="bet-total" class="pill mono text-xs">Bet: $0</span>
             </div>
+            <div id="active-bets" class="mt-1.5 flex flex-wrap gap-1 text-[11px]"></div>
             <div class="scroll-area mt-2 min-h-0 flex-1">
               <ol id="log" class="mono flex flex-col gap-1 text-xs text-zinc-300"></ol>
             </div>
@@ -89,9 +95,14 @@
         <div id="panel-learn" class="hidden min-h-0 flex-1 flex-col gap-3">
           <section class="card">
             <h2 class="card-title">European Roulette Payouts</h2>
+            <p class="mt-1.5 text-xs text-zinc-400">Click directly on any number, border (Split), intersection (Corner), or outside box on the 3D table to place chips.</p>
             <ul class="mt-2 space-y-1.5 text-xs text-zinc-300">
-              <li>• Straight Up (single number 0–36): <strong>35 to 1</strong></li>
-              <li>• Dozens (1–12, 13–24, 25–36) &amp; Columns: <strong>2 to 1</strong></li>
+              <li>• Straight Up (1 number, 0–36): <strong>35 to 1</strong></li>
+              <li>• Split (2 adjacent numbers): <strong>17 to 1</strong></li>
+              <li>• Street (3 numbers in a row): <strong>11 to 1</strong></li>
+              <li>• Corner (4 numbers): <strong>8 to 1</strong></li>
+              <li>• Six Line (6 numbers): <strong>5 to 1</strong></li>
+              <li>• Dozens &amp; Columns: <strong>2 to 1</strong></li>
               <li>• Red/Black, Even/Odd, 1–18/19–36: <strong>1 to 1</strong></li>
             </ul>
           </section>

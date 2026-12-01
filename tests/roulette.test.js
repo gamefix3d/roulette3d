@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RouletteGame, WHEEL_ORDER, colorOf } from '../src/roulette-engine.js';
+import { RouletteGame, WHEEL_ORDER, colorOf, evaluateBet } from '../src/roulette-engine.js';
 
 test('wheel has 37 unique pockets 0..36', () => {
   assert.equal(WHEEL_ORDER.length, 37);
@@ -61,4 +61,30 @@ test('rejects invalid bet amounts and accumulates same bet', () => {
   assert.equal(g.placeBet('red', null, 40), true);
   assert.equal(g.bets.length, 1);
   assert.equal(g.bets[0].amount, 80);
+});
+
+test('supports split, street, corner, and sixline inside bets with accurate payouts', () => {
+  assert.equal(evaluateBet({ type: 'split', value: [17, 20], amount: 10 }, 20), 180);
+  assert.equal(evaluateBet({ type: 'split', value: [17, 20], amount: 10 }, 19), 0);
+  assert.equal(evaluateBet({ type: 'street', value: [1, 2, 3], amount: 10 }, 2), 120);
+  assert.equal(evaluateBet({ type: 'corner', value: [1, 2, 4, 5], amount: 10 }, 5), 90);
+  assert.equal(evaluateBet({ type: 'sixline', value: [1, 2, 3, 4, 5, 6], amount: 10 }, 6), 60);
+});
+
+test('supports undoLastBet, doubleBets, and rebet', () => {
+  const g = new RouletteGame(500);
+  g.placeBet('red', null, 20);
+  g.placeBet('split', [17, 20], 10);
+  assert.equal(g.totalBet(), 30);
+  assert.equal(g.undoLastBet(), true);
+  assert.equal(g.totalBet(), 20);
+  assert.equal(g.doubleBets(), true);
+  assert.equal(g.totalBet(), 40);
+  assert.equal(g.bankroll, 460);
+
+  g.spin(0); // lose
+  assert.equal(g.totalBet(), 0);
+  assert.equal(g.rebet(), true);
+  assert.equal(g.totalBet(), 40);
+  assert.equal(g.bankroll, 420);
 });

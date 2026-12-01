@@ -12,10 +12,38 @@ export function colorOf(n) {
   return RED_NUMBERS.has(n) ? 'red' : 'black';
 }
 
+function betKey(type, value) {
+  if (Array.isArray(value)) return `${type}:${[...value].sort((a, b) => a - b).join(',')}`;
+  return `${type}:${value ?? ''}`;
+}
+
+export function formatBetLabel(bet) {
+  switch (bet.type) {
+    case 'straight': return `#${bet.value}`;
+    case 'split': return `Split ${bet.value.join('/')}`;
+    case 'street': return `Street ${bet.value[0]}–${bet.value[bet.value.length - 1]}`;
+    case 'corner': return `Corner ${bet.value.join('/')}`;
+    case 'sixline': return `Six Line ${bet.value[0]}–${bet.value[bet.value.length - 1]}`;
+    case 'dozen1': return '1st 12';
+    case 'dozen2': return '2nd 12';
+    case 'dozen3': return '3rd 12';
+    case 'col1': return 'Col 1 (2:1)';
+    case 'col2': return 'Col 2 (2:1)';
+    case 'col3': return 'Col 3 (2:1)';
+    case 'low': return '1–18';
+    case 'high': return '19–36';
+    default: return bet.type.toUpperCase();
+  }
+}
+
 export function evaluateBet(bet, n) {
   const col = colorOf(n);
   switch (bet.type) {
     case 'straight': return n === bet.value ? bet.amount * 36 : 0;
+    case 'split': return Array.isArray(bet.value) && bet.value.includes(n) ? bet.amount * 18 : 0;
+    case 'street': return Array.isArray(bet.value) && bet.value.includes(n) ? bet.amount * 12 : 0;
+    case 'corner': return Array.isArray(bet.value) && bet.value.includes(n) ? bet.amount * 9 : 0;
+    case 'sixline': return Array.isArray(bet.value) && bet.value.includes(n) ? bet.amount * 6 : 0;
     case 'red': return col === 'red' ? bet.amount * 2 : 0;
     case 'black': return col === 'black' ? bet.amount * 2 : 0;
     case 'even': return n > 0 && n % 2 === 0 ? bet.amount * 2 : 0;
@@ -36,21 +64,63 @@ export class RouletteGame {
   constructor(bankroll = 1000) {
     this.bankroll = bankroll;
     this.bets = [];
+    this.lastBets = [];
+    this.betStack = [];
     this.history = [];
   }
 
-  placeBet(type, value = null, amount = 10) {
+  placeBet(type, value = null, amount = 10, pos = null) {
     if (amount <= 0 || amount > this.bankroll) return false;
+    const normalized = Array.isArray(value) ? [...value].sort((a, b) => a - b) : value;
+    const key = betKey(type, normalized);
     this.bankroll -= amount;
-    const existing = this.bets.find((b) => b.type === type && b.value === value);
-    if (existing) existing.amount += amount;
-    else this.bets.push({ type, value, amount });
+    const existing = this.bets.find((b) => b.key === key);
+    if (existing) {
+      existing.amount += amount;
+      if (pos && !existing.pos) existing.pos = pos;
+    } else {
+      this.bets.push({ key, type, value: normalized, amount, pos });
+    }
+    this.betStack.push({ key, amount });
+    return true;
+  }
+
+  undoLastBet() {
+    const last = this.betStack.pop();
+    if (!last) return false;
+    const idx = this.bets.findIndex((b) => b.key === last.key);
+    if (idx === -1) return false;
+    this.bets[idx].amount -= last.amount;
+    this.bankroll += last.amount;
+    if (this.bets[idx].amount <= 0) this.bets.splice(idx, 1);
+    return true;
+  }
+
+  doubleBets() {
+    const needed = this.totalBet();
+    if (needed <= 0 || needed > this.bankroll) return false;
+    this.bankroll -= needed;
+    for (const b of this.bets) {
+      this.betStack.push({ key: b.key, amount: b.amount });
+      b.amount *= 2;
+    }
+    return true;
+  }
+
+  rebet() {
+    if (this.lastBets.length === 0) return false;
+    const needed = this.lastBets.reduce((s, b) => s + b.amount, 0);
+    if (needed > this.bankroll) return false;
+    for (const b of this.lastBets) {
+      this.placeBet(b.type, b.value, b.amount, b.pos);
+    }
     return true;
   }
 
   clearBets() {
     for (const b of this.bets) this.bankroll += b.amount;
     this.bets = [];
+    this.betStack = [];
   }
 
   totalBet() {
@@ -68,7 +138,11 @@ export class RouletteGame {
     const net = totalReturn - totalBet;
     const result = { number, color: colorOf(number), totalBet, totalReturn, net };
     this.history.unshift(result);
+    if (this.bets.length > 0) {
+      this.lastBets = this.bets.map((b) => ({ ...b }));
+    }
     this.bets = [];
+    this.betStack = [];
     return result;
   }
 }
