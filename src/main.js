@@ -1,4 +1,5 @@
 import './style.css';
+import { showEndgame } from './endgame.js';
 import { RouletteGame, formatBetLabel } from './roulette-engine.js';
 import { RouletteRenderer } from './renderer.js';
 import { TABLE_THEMES, getTableTheme, loadThemePrefs, saveThemePrefs } from './themes.js';
@@ -114,6 +115,15 @@ $('btn-spin').addEventListener('click', async () => {
   isSpinning = false;
   $('status-pill').textContent = `Landed on ${res.number} (${res.color})`;
   showToast(res.net >= 0 ? `Won $${res.totalReturn}!` : `Result: ${res.number} ${res.color}`);
+  if (res.net > 0) {
+    showEndgame({
+      container: $('board').parentElement,
+      outcome: 'round',
+      title: `+$${res.net} Win!`,
+      subtitle: `Ball landed on ${res.number} (${res.color}) · Payout $${res.totalReturn}`,
+      autoHideMs: 2400,
+    });
+  }
   if (game.bankroll === 0 && game.totalBet() === 0) {
     game.bankroll = 1000;
     showToast('Bankroll refilled to $1,000');
