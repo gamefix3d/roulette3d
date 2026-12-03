@@ -6,3 +6,6 @@ Prioritized by player value:
 - **[Medium]** Add Rebet and Double (2x) quick-action buttons
 - **[Medium]** Add hot/cold numbers statistics
 - **[Low]** Add wheel spin and ball clatter sound effects
+- **[Medium]** Sound: music/ambience bed and a volume slider (today: one global mute)
+- **[Low]** Focus mode: remember the dock collapsed state and allow picking which controls stay in the dock
+- **[Low]** Sound: optional haptics (vibration) on mobile for hits, captures and dice

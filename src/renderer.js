@@ -466,9 +466,10 @@ export class RouletteRenderer {
     this.layoutMat.needsUpdate = true;
   }
 
-  spinTo(winningNumber) {
+  spinTo(winningNumber, onBall = null) {
     this.dollyMesh.visible = false;
     return new Promise((resolve) => {
+      let ballHops = 0;
       const idx = WHEEL_ORDER.indexOf(winningNumber);
       const slice = (Math.PI * 2) / 37;
       const startWheel = this.wheelGroup.rotation.y;
@@ -488,6 +489,9 @@ export class RouletteRenderer {
           this.wheelGroup.rotation.y = startWheel + (endWheel - startWheel) * ease;
           const bAngle = startBallAngle + (endBallAngle - startBallAngle) * ease;
           const radius = 1.94 - 0.56 * ease;
+          // the ball drops into the pocket after the third hop (t = 0.825 and 1.0)
+          const hops = t >= 1 ? 2 : t >= 0.825 ? 1 : 0;
+          while (ballHops < hops) { ballHops++; if (onBall) onBall(ballHops); }
           const drop = t > 0.65 ? Math.abs(Math.sin(((t - 0.65) / 0.35) * Math.PI * 2)) * 0.1 * (1 - t) : 0;
           this.ballMesh.position.set(
             WHEEL_X + Math.cos(bAngle) * radius,

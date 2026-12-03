@@ -40,7 +40,7 @@
           <section class="card">
             <div class="flex items-center justify-between">
               <h2 class="card-title">Chip Size</h2>
-              <div class="flex gap-1">
+              <div data-focus-keep class="flex gap-1">
                 <button data-chip="5" class="btn-seg" aria-pressed="false">$5</button>
                 <button data-chip="10" class="btn-seg" aria-pressed="true">$10</button>
                 <button data-chip="25" class="btn-seg" aria-pressed="false">$25</button>
@@ -48,20 +48,20 @@
               </div>
             </div>
             <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-xs">
-              <button data-bet="red" class="btn-ghost bg-red-900/40 border-red-500/30">Red (1:1)</button>
-              <button data-bet="black" class="btn-ghost bg-zinc-900/70">Black (1:1)</button>
-              <button data-bet="straight:0" class="btn-ghost bg-emerald-900/40 border-emerald-500/30">0 (35:1)</button>
-              <button data-bet="even" class="btn-ghost">Even</button>
-              <button data-bet="odd" class="btn-ghost">Odd</button>
-              <button data-bet="low" class="btn-ghost">1–18</button>
-              <button data-bet="high" class="btn-ghost">19–36</button>
-              <button data-bet="dozen1" class="btn-ghost">1st 12</button>
-              <button data-bet="dozen2" class="btn-ghost">2nd 12</button>
-              <button data-bet="dozen3" class="btn-ghost">3rd 12</button>
-              <button data-bet="col1" class="btn-ghost">Col 1</button>
-              <button data-bet="col2" class="btn-ghost">Col 2</button>
+              <button data-focus-keep data-bet="red" class="btn-ghost bg-red-900/40 border-red-500/30">Red (1:1)</button>
+              <button data-focus-keep data-bet="black" class="btn-ghost bg-zinc-900/70">Black (1:1)</button>
+              <button data-focus-keep data-bet="straight:0" class="btn-ghost bg-emerald-900/40 border-emerald-500/30">0 (35:1)</button>
+              <button data-focus-keep data-bet="even" class="btn-ghost">Even</button>
+              <button data-focus-keep data-bet="odd" class="btn-ghost">Odd</button>
+              <button data-focus-keep data-bet="low" class="btn-ghost">1–18</button>
+              <button data-focus-keep data-bet="high" class="btn-ghost">19–36</button>
+              <button data-focus-keep data-bet="dozen1" class="btn-ghost">1st 12</button>
+              <button data-focus-keep data-bet="dozen2" class="btn-ghost">2nd 12</button>
+              <button data-focus-keep data-bet="dozen3" class="btn-ghost">3rd 12</button>
+              <button data-focus-keep data-bet="col1" class="btn-ghost">Col 1</button>
+              <button data-focus-keep data-bet="col2" class="btn-ghost">Col 2</button>
             </div>
-            <div class="mt-2.5 flex items-center gap-2">
+            <div data-focus-keep class="mt-2.5 flex items-center gap-2">
               <input id="straight-num" type="number" min="0" max="36" value="17" class="w-16 rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-xs mono text-center" />
               <button id="btn-straight" class="btn-ghost flex-1">Bet Straight # (35:1)</button>
             </div>
@@ -69,13 +69,13 @@
               <span>Table Style</span>
               <select id="table-theme" class="saved-select rounded-lg bg-white/5 border border-white/10 px-2 py-1"></select>
             </div>
-            <div class="mt-2 grid grid-cols-4 gap-1.5">
+            <div data-focus-keep class="mt-2 grid grid-cols-4 gap-1.5">
               <button id="btn-undo" class="btn-ghost text-xs">Undo</button>
               <button id="btn-rebet" class="btn-ghost text-xs">Rebet</button>
               <button id="btn-double" class="btn-ghost text-xs">2×</button>
               <button id="btn-clear" class="btn-ghost text-xs">Clear</button>
             </div>
-            <div class="mt-2">
+            <div data-focus-keep class="mt-2">
               <button id="btn-spin" class="btn-primary w-full">Spin Wheel</button>
             </div>
           </section>
@@ -83,7 +83,7 @@
           <section class="card flex min-h-0 flex-1 flex-col">
             <div class="flex items-center justify-between">
               <h2 class="card-title">Bets &amp; History</h2>
-              <span id="bet-total" class="pill mono text-xs">Bet: $0</span>
+              <span id="bet-total" data-focus-keep class="pill mono text-xs">Bet: $0</span>
             </div>
             <div id="active-bets" class="mt-1.5 flex flex-wrap gap-1 text-[11px]"></div>
             <div class="scroll-area mt-2 min-h-0 flex-1">
